@@ -1,3 +1,7 @@
+/**
+ * @module GameBoard
+ * @description This module controls the state of the GameBoard
+ */
 const GameBoard = (() => {
   const board = [
     ["", "", ""],
@@ -25,3 +29,22 @@ const GameBoard = (() => {
 
   return { updateBoard, getBoard };
 })();
+
+/**
+ * @function createPlayer
+ * @description This is a player factory
+ * @param name this is the name of the player
+ * @param mark this is the mark that the player uses, either 'x' or 'o'
+ */
+const createPlayer = (name = "Anonymous", mark) => {
+  let wins = 0;
+
+  const getWins = () => wins;
+  const updateWins = () => ++wins;
+
+  return {
+    wins,
+    getWins,
+    updateWins,
+  };
+};
