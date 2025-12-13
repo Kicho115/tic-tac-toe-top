@@ -24,7 +24,7 @@ const GameBoard = (() => {
       return;
     }
 
-    board[position.x][position.y] = mark;
+    board[position.y][position.x] = mark;
   };
 
   return { updateBoard, getBoard };
@@ -48,3 +48,68 @@ const createPlayer = (name = "Anonymous", mark) => {
     updateWins,
   };
 };
+
+/**
+ * @module Display
+ * @description This module is in charge of the states of the view of the GameBoard.
+ */
+const Display = (() => {
+  // Private variables
+  const boardElement = document.getElementById("gameboard");
+
+  /**
+   * @function createBoard
+   * @description Creates the elements required to display the GameBoard in html and assigns data-attributes to identify each element
+   */
+  const createBoard = () => {
+    const board = GameBoard.getBoard();
+    const rowLength = board.length;
+    const columnLength = board[0].length;
+
+    for (let i = 0; i < rowLength; ++i) {
+      const row = document.createElement("div");
+
+      for (let j = 0; j < columnLength; ++j) {
+        const column = document.createElement("div");
+        column.setAttribute("data-row", i);
+        column.setAttribute("data-column", j);
+        row.appendChild(column);
+      }
+
+      boardElement.appendChild(row);
+    }
+  };
+
+  /**
+   * @function updateBoard
+   * @description Updates the text content of the square of the GameBoard played. Making its txtContent the same as the player's mark
+   */
+  const updateBoard = (mark, position) => {
+    const elementToUpdate = document.querySelector(
+      `[data-column="${position.x}"][data-row="${position.y}"]`
+    );
+    elementToUpdate.textContent = mark;
+  };
+
+  /**
+   * @function resetBoard
+   * @description Resets the textContent of all the squares of the GameBoard
+   */
+  const resetBoard = () => {
+    const squares = boardElement.querySelectorAll("[data-column][data-row]");
+
+    for (const square of squares) {
+      square.textContent = "";
+    }
+  };
+
+  /**
+   * @function attachClickHandler
+   * @description Attaches a click event handler to the board element
+   */
+  const attachClickHandler = (handler) => {
+    boardElement.addEventListener("click", handler);
+  };
+
+  return { createBoard, updateBoard, resetBoard, attachClickHandler };
+})();
