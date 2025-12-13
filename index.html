@@ -8,6 +8,55 @@
     <script src="script.js" defer></script>
   </head>
   <body>
+    <form action="">
+      <div class="playerCard">
+        <fieldset>
+          <legend>Select your mark</legend>
+          <label>
+            X
+            <input type="radio" name="player1Mark" value="x" required checked />
+          </label>
+          <label>
+            O
+            <input type="radio" name="player1Mark" value="o" required />
+          </label>
+        </fieldset>
+        <label class="playerName">
+          Name
+          <input
+            id="player1-name"
+            name="player1Name"
+            value="Player 1"
+            required
+          />
+        </label>
+      </div>
+      <div class="gameSettings">
+        <button>Start game</button>
+      </div>
+      <div class="playerCard">
+        <fieldset>
+          <legend>Select your mark</legend>
+          <label>
+            X
+            <input type="radio" name="player2Mark" value="x" required />
+          </label>
+          <label>
+            O
+            <input type="radio" name="player2Mark" value="o" required checked />
+          </label>
+        </fieldset>
+        <label class="playerName">
+          Name
+          <input
+            id="player2-name"
+            name="player2Name"
+            value="Player 2"
+            required
+          />
+        </label>
+      </div>
+    </form>
     <div id="gameboard"></div>
   </body>
 </html>

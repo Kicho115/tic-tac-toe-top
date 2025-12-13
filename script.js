@@ -122,12 +122,17 @@ const createPlayer = (name = "Anonymous", mark) => {
 const Display = (() => {
   // Private variables
   const boardElement = document.getElementById("gameboard");
+  const formElement = document.querySelector("form");
+  let isBoardCreated = false;
 
   /**
    * @function createBoard
    * @description Creates the elements required to display the GameBoard in html and assigns data-attributes to identify each element
    */
   const createBoard = () => {
+    // Check if the board is already created and displayed
+    if (isBoardCreated) return;
+
     const board = GameBoard.getBoard();
     const rowLength = board.length;
     const columnLength = board[0].length;
@@ -143,6 +148,10 @@ const Display = (() => {
       }
 
       boardElement.appendChild(row);
+      isBoardCreated = true;
+
+      // Hide setup form
+      formElement.style.display = "none";
     }
   };
 
@@ -178,18 +187,31 @@ const Display = (() => {
   };
 
   /**
+   * @function getForm
+   * @description return the Form element containing the game setup data
+   */
+  const getForm = () => {
+    return formElement;
+  };
+
+  /**
    * @function getPlayerInfo
    * @description Gets player information from DOM inputs
    */
   const getPlayerInfo = () => {
+    const form = document.querySelector("form");
+
     return {
       player1: {
-        name: document.getElementById("player1-name")?.value || "Player 1",
-        mark: document.getElementById("player1-mark")?.value || "x",
+        name: form.elements["player1Name"].value || "Player 1",
+        mark: form.elements["player1Mark"].value,
       },
       player2: {
-        name: document.getElementById("player2-name")?.value || "Player 2",
-        mark: document.getElementById("player2-mark")?.value || "o",
+        name: form.elements["player2Name"].value || "Player 2",
+        mark: form.elements["player2Mark"].value,
+      },
+      settings: {
+        numberOfRounds: 5,
       },
     };
   };
@@ -200,6 +222,7 @@ const Display = (() => {
     resetBoard,
     attachClickHandler,
     getPlayerInfo,
+    getForm,
   };
 })();
 
@@ -293,9 +316,11 @@ const Game = (() => {
 })();
 
 // Setup
-const playerInfo = Display.getPlayerInfo();
-const temp = {
-  numberOfRounds: 5,
-};
+form = Display.getForm();
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
 
-Game.init(playerInfo.player1, playerInfo.player2, temp);
+  const { player1, player2, settings } = Display.getPlayerInfo();
+
+  Game.init(player1, player2, settings);
+});
