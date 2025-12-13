@@ -9,9 +9,22 @@ const GameBoard = (() => {
     ["", "", ""],
   ];
 
+  /**
+   * @function getBoard
+   * @description Returns a matrix containing the board
+   * @returns {string[][]}
+   */
   const getBoard = () => {
     // Returns a copy of the board to prevent mutating the original board
     return board.map((row) => row.slice());
+  };
+
+  const resetBoard = () => {
+    for (let i = 0; i < board.length; i++) {
+      for (let j = 0; j < board[i].length; j++) {
+        board[i][j] = "";
+      }
+    }
   };
 
   const updateBoard = (mark, position) => {
@@ -27,7 +40,57 @@ const GameBoard = (() => {
     board[position.y][position.x] = mark;
   };
 
-  return { updateBoard, getBoard };
+  /**
+   * @function checkWinner
+   * @description Check if there is 3 marks consecutively on the board
+   * @param {{x: string, y: string}} position
+   * @returns {string | null }
+   */
+  const checkWinner = (position) => {
+    const { x, y } = position;
+    const mark = board[y][x];
+
+    // Check row
+    if (board[y][0] === mark && board[y][1] === mark && board[y][2] === mark) {
+      return mark;
+    }
+
+    // Check column
+    if (board[0][x] === mark && board[1][x] === mark && board[2][x] === mark) {
+      return mark;
+    }
+
+    // Check main diagonal (top-left to bottom-right)
+    if (x === y) {
+      if (
+        board[0][0] === mark &&
+        board[1][1] === mark &&
+        board[2][2] === mark
+      ) {
+        return mark;
+      }
+    }
+
+    // Check anti-diagonal (top-right to bottom-left)
+    if (x + y === 2) {
+      if (
+        board[0][2] === mark &&
+        board[1][1] === mark &&
+        board[2][0] === mark
+      ) {
+        return mark;
+      }
+    }
+
+    // No winner
+    return null;
+  };
+
+  const isBoardFull = () => {
+    return board.every((row) => row.every((square) => square !== ""));
+  };
+
+  return { updateBoard, getBoard, resetBoard, checkWinner, isBoardFull };
 })();
 
 /**
@@ -41,11 +104,14 @@ const createPlayer = (name = "Anonymous", mark) => {
 
   const getWins = () => wins;
   const updateWins = () => ++wins;
+  const getName = () => name;
+  const getMark = () => mark;
 
   return {
-    wins,
     getWins,
     updateWins,
+    getName,
+    getMark,
   };
 };
 
@@ -111,5 +177,125 @@ const Display = (() => {
     boardElement.addEventListener("click", handler);
   };
 
-  return { createBoard, updateBoard, resetBoard, attachClickHandler };
+  /**
+   * @function getPlayerInfo
+   * @description Gets player information from DOM inputs
+   */
+  const getPlayerInfo = () => {
+    return {
+      player1: {
+        name: document.getElementById("player1-name")?.value || "Player 1",
+        mark: document.getElementById("player1-mark")?.value || "x",
+      },
+      player2: {
+        name: document.getElementById("player2-name")?.value || "Player 2",
+        mark: document.getElementById("player2-mark")?.value || "o",
+      },
+    };
+  };
+
+  return {
+    createBoard,
+    updateBoard,
+    resetBoard,
+    attachClickHandler,
+    getPlayerInfo,
+  };
 })();
+
+/**
+ * @module Game
+ * @description This module controls the game cycle, including the setup, rules and end of the rounds
+ */
+const Game = (() => {
+  // Private variables
+  let round = 1;
+  let player1;
+  let player2;
+  const settings = {};
+  let turn = 0; // Player 1 starts
+  let isFirstMove = true;
+
+  /**
+   * @function handleClick
+   * @description Handles the flow of clicking a square of the gameboard.
+   */
+  const handleClick = (e) => {
+    // Check if the square is already played
+    if (e.target.textContent) return;
+
+    const position = {
+      x: parseInt(e.target.attributes["data-column"].value),
+      y: parseInt(e.target.attributes["data-row"].value),
+    };
+
+    const mark = turn == 0 ? player1.getMark() : player2.getMark();
+    GameBoard.updateBoard(mark, position);
+    Display.updateBoard(mark, position);
+
+    // Check if a player won
+    const winnerMark = GameBoard.checkWinner(position);
+    if (winnerMark) {
+      endRound(winnerMark);
+      return;
+    }
+
+    // Check if it is a tie
+    if (!isFirstMove && GameBoard.isBoardFull()) {
+      endRound();
+      return;
+    }
+
+    // Register first move
+    isFirstMove = false;
+
+    // Update turn: 1 -> 0, 0 -> 1
+    turn = (turn + 1) % 2;
+  };
+
+  /**
+   * @function endRound
+   * @description Manages the end of the round. Checking wether it is a tie or a player won. Also resets the states for the next round.
+   * @param {string} winnerMark
+   */
+  const endRound = (winnerMark) => {
+    if (!winnerMark) {
+      console.log("Is a tie");
+    } else {
+      const winner =
+        winnerMark == player1.getMark() ? player1.getName() : player2.getName();
+      console.log(winner, " wins");
+    }
+
+    turn = 0;
+    isFirstMove = true;
+    Display.resetBoard();
+    GameBoard.resetBoard();
+  };
+
+  /**
+   * @function init
+   * @description Initializes the states and functions needed to play the game.
+   * @param {{name: string, mark: string}} player1Info
+   * @param {{name: string, mark: string}} player2Info
+   * @param {{}} settings
+   */
+  const init = (player1Info, player2Info, settings) => {
+    // Create players
+    player1 = createPlayer(player1Info.name, player1Info.mark);
+    player2 = createPlayer(player2Info.name, player2Info.mark);
+
+    Display.createBoard();
+    Display.attachClickHandler(handleClick);
+  };
+
+  return { init };
+})();
+
+// Setup
+const playerInfo = Display.getPlayerInfo();
+const temp = {
+  numberOfRounds: 5,
+};
+
+Game.init(playerInfo.player1, playerInfo.player2, temp);
